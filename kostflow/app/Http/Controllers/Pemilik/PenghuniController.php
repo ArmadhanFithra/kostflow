@@ -87,11 +87,7 @@ class PenghuniController extends Controller
 
         // Catatan Temuan no. 8: penghuni yang punya tagihan tidak dihapus, tapi dinonaktifkan dan aksesnya dicabut.
         if ($penghuni->tagihan()->exists()) {
-            DB::transaction(function () use ($penghuni, $kamar) {
-                $penghuni->update(['status_penghuni' => 'nonaktif', 'tanggal_keluar' => $penghuni->tanggal_keluar ?? today()]);
-                $penghuni->akun?->update(['status_blokir' => 'terblokir', 'blokir_sampai' => null]);
-                $kamar?->perbaruiStatus();
-            });
+            $penghuni->keluarkan();
 
             return back()->with('success', "{$penghuni->nama_penghuni} punya riwayat tagihan, jadi dinonaktifkan dan akses login dicabut.");
         }
@@ -104,6 +100,70 @@ class PenghuniController extends Controller
         });
 
         return back()->with('success', "Data {$penghuni->nama_penghuni} berhasil dihapus.");
+    }
+
+    // UC-10 Pindah Kamar
+    public function formPindah(Penghuni $penghuni): View
+    {
+        abort_unless($penghuni->status_penghuni === 'aktif', 404);
+
+        return view('pemilik.penghuni.pindah', [
+            'penghuni' => $penghuni->load('kamar'),
+            'daftarKamar' => Kamar::tersedia()->reject(fn (Kamar $k) => $k->id_kamar === $penghuni->id_kamar),
+        ]);
+    }
+
+    public function pindah(Request $request, Penghuni $penghuni): RedirectResponse
+    {
+        abort_unless($penghuni->status_penghuni === 'aktif', 404);
+        $data = $request->validate(['id_kamar' => ['required', 'exists:kamar,id_kamar']], ['id_kamar.required' => 'Pilih kamar tujuan.']);
+
+        $lama = $penghuni->kamar;
+        $baru = Kamar::find($data['id_kamar']);
+        if ($baru->is($lama) || ! $baru->masihMuat()) { // EF-01
+            return back()->withErrors(['id_kamar' => "Kamar {$baru->nomor_kamar} sudah terisi atau tidak tersedia. Pilih kamar lain."]);
+        }
+
+        // Kamar lama jadi kosong & kamar baru jadi terisi dalam satu transaksi.
+        DB::transaction(function () use ($penghuni, $lama, $baru) {
+            $penghuni->update(['id_kamar' => $baru->id_kamar]);
+            $lama?->perbaruiStatus();
+            $baru->perbaruiStatus();
+        });
+
+        // AF-01: tagihan berikutnya otomatis memakai tarif kamar baru (tagihan dibuat dari kamar saat ini).
+        return redirect()->route('pemilik.penghuni.index')->with('success',
+            "{$penghuni->nama_penghuni} pindah dari Kamar {$lama?->nomor_kamar} ke Kamar {$baru->nomor_kamar}. Tarif ".rupiah($baru->tarif_kamar).' berlaku mulai tagihan berikutnya.');
+    }
+
+    // UC-08 Proses Penghuni Keluar
+    public function formKeluar(Penghuni $penghuni): View
+    {
+        abort_unless($penghuni->status_penghuni === 'aktif', 404);
+
+        return view('pemilik.penghuni.keluar', [
+            'penghuni' => $penghuni->load('kamar'),
+            'tunggakan' => $penghuni->tagihan()->where('sisa_tagihan', '>', 0)->orderBy('periode')->get(),
+        ]);
+    }
+
+    public function keluar(Request $request, Penghuni $penghuni): RedirectResponse
+    {
+        abort_unless($penghuni->status_penghuni === 'aktif', 404);
+        $data = $request->validate([
+            'tanggal_keluar' => ['required', 'date'],
+            'deposit_dikembalikan' => ['nullable', 'numeric', 'min:0'], // AF-01
+        ]);
+
+        $sisa = $penghuni->tagihan()->where('sisa_tagihan', '>', 0)->sum('sisa_tagihan');
+        if ($sisa > 0) { // EF-01
+            return back()->with('error', "{$penghuni->nama_penghuni} masih punya tagihan belum lunas sebesar ".rupiah($sisa).'. Selesaikan dulu sebelum proses keluar.');
+        }
+
+        $penghuni->keluarkan($data['tanggal_keluar'], (float) ($data['deposit_dikembalikan'] ?? 0));
+
+        return redirect()->route('pemilik.penghuni.index')->with('success',
+            "{$penghuni->nama_penghuni} resmi keluar dari Kamar {$penghuni->kamar?->nomor_kamar}. Akses login dicabut.");
     }
 
     private function aturan(): array
