@@ -58,7 +58,7 @@ Kode mengikuti `USE CASE SPECIFICATION-KostFlow.pdf`. Penomoran di `Sequence Dia
 ## 3. Tahapan Kerja
 
 ### Fase 0 — Persiapan (1–2 hari)
-- [ ] Buat repo GitHub, undang semua anggota (repo lokal sudah `git init` di folder ini, branch `main`)
+- [x] Buat repo GitHub, undang semua anggota → https://github.com/ArmadhanFithra/kostflow (branch `main` dan `dev`)
 - [x] `composer create-project laravel/laravel:^12.0 kostflow`
 - [x] Pasang Breeze (Blade) + Tailwind: `composer require laravel/breeze --dev` lalu `php artisan breeze:install blade`
 - [x] Atur `.env` ke database `kostflow_db` di XAMPP (`DB_CONNECTION=mariadb`)
