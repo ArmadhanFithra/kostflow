@@ -14,11 +14,7 @@ class TandaiTagihanTertunggak extends Command
 
     public function handle(): int
     {
-        $tagihan = Tagihan::whereNotIn('status_tagihan', ['lunas', 'menunggu_verifikasi', 'tertunggak'])
-            ->whereDate('tanggal_jatuh_tempo', '<', today())->get();
-
-        $tagihan->each->hitungUlang();
-        $this->info("{$tagihan->count()} tagihan diperiksa, {$tagihan->where('status_tagihan', 'tertunggak')->count()} jadi tertunggak.");
+        $this->info(Tagihan::tandaiTertunggak().' tagihan jadi tertunggak.');
 
         return self::SUCCESS;
     }

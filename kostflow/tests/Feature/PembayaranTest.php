@@ -103,4 +103,12 @@ class PembayaranTest extends TestCase
         $this->artisan('tagihan:tandai-tertunggak')->assertSuccessful();
         $this->assertSame('tertunggak', $this->tagihan->fresh()->status_tagihan);
     }
+
+    public function test_uc02_buka_menu_pembayaran_memperbarui_status_keterlambatan(): void
+    {
+        $this->tagihan->update(['tanggal_jatuh_tempo' => today()->subDay()]);
+
+        $this->actingAs($this->pemilik)->get('/pemilik/pembayaran')->assertOk()->assertSee('Tertunggak');
+        $this->assertSame('tertunggak', $this->tagihan->fresh()->status_tagihan);
+    }
 }

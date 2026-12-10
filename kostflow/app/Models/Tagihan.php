@@ -42,6 +42,16 @@ class Tagihan extends Model
         return $this->hasMany(Pembayaran::class, 'id_tagihan', 'id_tagihan');
     }
 
+    // UC-02 Rule: tagihan lewat jatuh tempo yang belum lunas jadi tertunggak. Mengembalikan jumlah yang berubah.
+    public static function tandaiTertunggak(): int
+    {
+        $tagihan = static::whereNotIn('status_tagihan', ['lunas', 'menunggu_verifikasi', 'tertunggak'])
+            ->whereDate('tanggal_jatuh_tempo', '<', today())->get();
+        $tagihan->each->hitungUlang();
+
+        return $tagihan->where('status_tagihan', 'tertunggak')->count();
+    }
+
     public function scopeBelumLunas($query)
     {
         return $query->where('status_tagihan', '!=', 'lunas');
