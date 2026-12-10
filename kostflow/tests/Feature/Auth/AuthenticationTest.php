@@ -40,6 +40,14 @@ class AuthenticationTest extends TestCase
         $this->get('/pemilik/dashboard')->assertOk()->assertSee('Total Kamar');
     }
 
+    public function test_constraint_password_case_sensitive(): void
+    {
+        Akun::factory()->create(['username' => 'budi_01']); // password: rahasia123
+
+        $this->login('budi_01', 'RAHASIA123')->assertSessionHasErrors('username');
+        $this->assertGuest();
+    }
+
     public function test_af01_tab_role_salah_ditolak_tanpa_dihitung_gagal(): void
     {
         $akun = Akun::factory()->pemilik()->create(['username' => 'pemilik_kost']);

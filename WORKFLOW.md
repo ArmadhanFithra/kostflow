@@ -147,11 +147,11 @@ Kerjakan berurutan, karena saling bergantung:
   - Ekspor Excel pakai `openspout/openspout` 4.x, butuh `extension=zip` aktif di `php.ini` (sudah diaktifkan di XAMPP; di Ubuntu pasang `php-zip`)
 
 ### Fase 6 — Pengujian & Rilis (± 1 minggu)
-- [ ] Uji tiap use case berdasarkan **Basic / Alternative / Exception Flow** di dokumen spesifikasi (black-box test)
-- [ ] Feature test Laravel untuk alur kritis: login + blokir, tagihan massal, verifikasi pembayaran, cicilan
-- [ ] Cek tampilan sesuai Figma di desktop dan HP
-- [ ] Deploy (opsional): hosting PHP murah/gratis, atau demo lokal via XAMPP
-- [ ] Siapkan laporan & demo
+- [x] Uji tiap use case berdasarkan **Basic / Alternative / Exception Flow** di dokumen spesifikasi (black-box test) → [`PENGUJIAN.md`](PENGUJIAN.md)
+- [x] Feature test Laravel untuk alur kritis: login + blokir, tagihan massal, verifikasi pembayaran, cicilan (45 test, semua UC)
+- [x] Cek tampilan sesuai Figma di desktop dan HP (375 px: semua halaman tidak melebar)
+- [ ] Deploy (opsional): hosting PHP murah/gratis, atau demo lokal via XAMPP — panduan Ubuntu ada di README `kostflow`
+- [ ] Siapkan laporan & demo — skenario demo 10 menit ada di README `kostflow`; laporan disusun tim
 
 ---
 
@@ -246,3 +246,4 @@ Perlu diputuskan tim (selisih antar-dokumen):
 | 2026-12-10 | Fase 3 selesai: UC-07, UC-09, UC-04, UC-13, UC-12, UC-02 + scheduler tertunggak. Catatan Temuan no. 7 (sementara) dan no. 8 selesai | — |
 | 2026-12-10 | Fase 4 selesai: UC-03, UC-14, UC-15, UC-06 | — |
 | 2026-12-10 | Fase 5 selesai: UC-10, UC-08, UC-11 (PDF + Excel). Catatan Temuan no. 12: perbaikan view laporan | — |
+| 2026-12-10 | Fase 6: dokumen uji black-box (`PENGUJIAN.md`), UC-02 status tertunggak diperbarui saat menu dibuka, perbaikan tampilan HP, README demo & deploy | — |

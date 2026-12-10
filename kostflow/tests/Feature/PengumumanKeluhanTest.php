@@ -7,6 +7,7 @@ use App\Models\Kamar;
 use App\Models\Keluhan;
 use App\Models\Penghuni;
 use App\Models\Pengumuman;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -77,6 +78,13 @@ class PengumumanKeluhanTest extends TestCase
 
         $this->put("/pemilik/keluhan/{$k->id_keluhan}", ['status_keluhan' => 'menunggu'])->assertSessionHasErrors('status_keluhan');
         $this->actingAs($this->budi)->get('/penghuni/keluhan')->assertSee('Tukang datang besok');
+
+        // EF-01: database gagal saat menyimpan → pesan coba lagi, data tidak berubah
+        Keluhan::updating(fn () => throw new QueryException('mariadb', 'update keluhan', [], new \Exception('koneksi terputus')));
+        $this->actingAs($this->pemilik)->put("/pemilik/keluhan/{$k->id_keluhan}", ['status_keluhan' => 'selesai'])
+            ->assertSessionHas('error', 'Gagal menyimpan status keluhan. Silakan coba lagi.');
+        Keluhan::flushEventListeners();
+        $this->assertSame('sedang_diproses', $k->fresh()->status_keluhan);
 
         // Penghuni lain tidak boleh membuka foto keluhan orang lain
         $lain = Akun::factory()->create();
