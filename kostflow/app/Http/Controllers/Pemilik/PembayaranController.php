@@ -16,6 +16,7 @@ class PembayaranController extends Controller
     public function index(Request $request): View
     {
         $status = $request->query('status');
+        Tagihan::tandaiTertunggak(); // UC-02 Basic Flow langkah 2
 
         return view('pemilik.pembayaran.index', [
             'status' => $status,

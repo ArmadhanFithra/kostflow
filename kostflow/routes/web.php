@@ -27,6 +27,10 @@ Route::middleware(['auth', 'role:pemilik'])->prefix('pemilik')->name('pemilik.')
     ]))->name('dashboard');
 
     Route::resource('kamar', Pemilik\KamarController::class)->except('show')->parameters(['kamar' => 'kamar']);
+    Route::get('/penghuni/{penghuni}/pindah', [Pemilik\PenghuniController::class, 'formPindah'])->name('penghuni.form-pindah');
+    Route::post('/penghuni/{penghuni}/pindah', [Pemilik\PenghuniController::class, 'pindah'])->name('penghuni.pindah');
+    Route::get('/penghuni/{penghuni}/keluar', [Pemilik\PenghuniController::class, 'formKeluar'])->name('penghuni.form-keluar');
+    Route::post('/penghuni/{penghuni}/keluar', [Pemilik\PenghuniController::class, 'keluar'])->name('penghuni.keluar');
     Route::resource('penghuni', Pemilik\PenghuniController::class)->except('show')->parameters(['penghuni' => 'penghuni']);
     Route::resource('tagihan', Pemilik\TagihanController::class)->only(['index', 'store', 'edit', 'update'])->parameters(['tagihan' => 'tagihan']);
     Route::get('/pembayaran', [Pemilik\PembayaranController::class, 'index'])->name('pembayaran.index');
@@ -37,6 +41,9 @@ Route::middleware(['auth', 'role:pemilik'])->prefix('pemilik')->name('pemilik.')
     Route::resource('pengumuman', Pemilik\PengumumanController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['pengumuman' => 'pengumuman']);
     Route::get('/keluhan', [Pemilik\KeluhanController::class, 'index'])->name('keluhan.index');
     Route::put('/keluhan/{keluhan}', [Pemilik\KeluhanController::class, 'update'])->name('keluhan.update');
+    Route::get('/laporan', [Pemilik\LaporanController::class, 'index'])->name('laporan.index');
+    Route::get('/laporan/pdf', [Pemilik\LaporanController::class, 'pdf'])->name('laporan.pdf');
+    Route::get('/laporan/excel', [Pemilik\LaporanController::class, 'excel'])->name('laporan.excel');
 });
 
 Route::middleware(['auth', 'role:penghuni'])->prefix('penghuni')->name('penghuni.')->group(function () {
