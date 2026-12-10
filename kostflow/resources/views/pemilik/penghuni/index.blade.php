@@ -33,6 +33,8 @@
                     <td class="whitespace-nowrap text-right">
                         <a href="{{ route('pemilik.penghuni.edit', $p) }}" class="font-medium text-teal-700 hover:underline">Ubah</a>
                         @if ($p->status_penghuni === 'aktif')
+                            <a href="{{ route('pemilik.penghuni.form-pindah', $p) }}" class="ms-4 font-medium text-teal-700 hover:underline">Pindah</a>
+                            <a href="{{ route('pemilik.penghuni.form-keluar', $p) }}" class="ms-4 font-medium text-amber-700 hover:underline">Keluar</a>
                             <form method="POST" action="{{ route('pemilik.penghuni.destroy', $p) }}" class="ms-4 inline"
                                   onsubmit="return confirm('Hapus {{ $p->nama_penghuni }}? Jika sudah punya tagihan, penghuni akan dinonaktifkan dan akses login dicabut.')">
                                 @csrf @method('DELETE')

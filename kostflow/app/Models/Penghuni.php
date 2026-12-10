@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -28,6 +29,24 @@ class Penghuni extends Model
     public function scopeAktif($query)
     {
         return $query->where('status_penghuni', 'aktif');
+    }
+
+    /**
+     * UC-08 / UC-09: penghuni keluar. Baris tidak dihapus (ada riwayat tagihan), status jadi nonaktif,
+     * akses login dicabut (Catatan Temuan no. 10: pakai status_blokir tanpa batas waktu), kamar dihitung ulang.
+     * id_kamar tetap disimpan sebagai riwayat kamar terakhir.
+     */
+    public function keluarkan(?string $tanggalKeluar = null, float $deposit = 0): void
+    {
+        DB::transaction(function () use ($tanggalKeluar, $deposit) {
+            $this->update([
+                'status_penghuni' => 'nonaktif',
+                'tanggal_keluar' => $tanggalKeluar ?? today(),
+                'deposit_dikembalikan' => $deposit,
+            ]);
+            $this->akun?->update(['status_blokir' => 'terblokir', 'blokir_sampai' => null]);
+            $this->kamar?->perbaruiStatus();
+        });
     }
 
     public function akun(): BelongsTo

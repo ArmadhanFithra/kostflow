@@ -129,16 +129,22 @@ Kerjakan berurutan, karena saling bergantung:
   - Notifikasi keluhan baru: badge di sidebar Keluhan + kartu di dashboard pemilik
 
 ### Fase 5 — Modul P2 (± 1 minggu)
-- [ ] UC-10 Pindah kamar (kamar lama `kosong`, kamar baru `terisi`, dalam satu transaksi DB)
+- [x] UC-10 Pindah kamar (kamar lama `kosong`, kamar baru `terisi`, dalam satu transaksi DB)
   - Kamar tujuan sudah terisi → tolak dengan peringatan (EF-01)
   - AF-01: tarif ikut kamar baru, berlaku untuk tagihan bulan berikutnya
-- [ ] UC-08 Proses penghuni keluar
+- [x] UC-08 Proses penghuni keluar
   - Tolak jika masih ada tagihan belum lunas (`sisa_tagihan > 0`) (EF-01)
   - Isi `tanggal_keluar`, `status_penghuni = nonaktif`, kamar `kosong`, akses login dicabut (lihat Catatan Temuan no. 10)
   - AF-01: catat pengembalian deposit di `deposit_dikembalikan`
-- [ ] UC-11 Laporan bulanan dari `v_laporan_bulanan`
+- [x] UC-11 Laporan bulanan dari `v_laporan_bulanan`
   - Tabel + filter periode; pesan "data laporan kosong" jika periode tidak ada transaksi (EF-01)
   - Cetak PDF (Basic Flow) dan ekspor Excel `.xlsx` (AF-01), keduanya wajib
+- Catatan implementasi Fase 5:
+  - Penghuni keluar: `id_kamar` tetap disimpan sebagai riwayat kamar terakhir; akses dicabut via `status_blokir` (Catatan no. 10)
+  - Checkbox "sesuaikan tarif" di Figma tidak dibuat: tarif selalu ikut kamar baru mulai tagihan berikutnya (sesuai AF-01)
+  - Kartu "Kompensasi Keterlambatan" di Figma diganti "Sisa Tagihan Belum Terbayar" (tidak ada kolom denda, Catatan no. 11)
+  - Tingkat hunian di laporan = kondisi kamar saat ini, bukan histori per periode
+  - Ekspor Excel pakai `openspout/openspout` 4.x, butuh `extension=zip` aktif di `php.ini` (sudah diaktifkan di XAMPP; di Ubuntu pasang `php-zip`)
 
 ### Fase 6 — Pengujian & Rilis (± 1 minggu)
 - [ ] Uji tiap use case berdasarkan **Basic / Alternative / Exception Flow** di dokumen spesifikasi (black-box test)
@@ -224,6 +230,7 @@ Perlu diputuskan tim (selisih antar-dokumen):
 9. ~~**Login pemilik.**~~ Selesai: mengikuti Figma, satu form login dengan tab Penghuni/Pemilik. Class Diagram (`prosesLoginAdmin`, `roleLogin`) tetap cocok: `roleLogin` = tab yang dipilih.
 10. **Akun penghuni keluar.** Tabel `akun` tidak punya kolom status aktif. Pilih: pakai `status_blokir = terblokir`, atau tambah kolom `status_akun`. Berlaku juga untuk aturan UC-09 (cabut akses) dan UC-12 (penangguhan akun).
 11. **Aturan yang belum didukung DB:** UC-06 eskalasi keluhan darurat 1x24 jam (tidak ada kolom prioritas/darurat), UC-04 sanksi penonaktifan akses fasilitas online, UC-11 log manipulasi laporan, UC-08 "log keluar" deposit (hanya ada kolom `deposit_dikembalikan`). Putuskan: tambah kolom/tabel, atau tandai di dokumen sebagai di luar cakupan.
+12. **Bug view `v_laporan_bulanan` di `kostflow_db.sql`.** `LEFT JOIN` langsung ke `pembayaran` membuat tagihan yang punya lebih dari satu pembayaran (cicilan, atau transfer ditolak lalu diunggah ulang) terhitung ganda di jumlah/total/sisa. Sudah diperbaiki di migration `2026_12_10_000009` (pemasukan dijumlah per tagihan lewat subquery). Mohon Analis/DB Designer memperbarui `kostflow_db.sql`.
 
 ---
 
@@ -238,3 +245,4 @@ Perlu diputuskan tim (selisih antar-dokumen):
 | 2026-12-10 | Tampilan Fase 2 disamakan dengan Figma (warna teal, Inter, sidebar pemilik, navbar penghuni, login split + tab role). Catatan Temuan no. 9 selesai | — |
 | 2026-12-10 | Fase 3 selesai: UC-07, UC-09, UC-04, UC-13, UC-12, UC-02 + scheduler tertunggak. Catatan Temuan no. 7 (sementara) dan no. 8 selesai | — |
 | 2026-12-10 | Fase 4 selesai: UC-03, UC-14, UC-15, UC-06 | — |
+| 2026-12-10 | Fase 5 selesai: UC-10, UC-08, UC-11 (PDF + Excel). Catatan Temuan no. 12: perbaikan view laporan | — |
