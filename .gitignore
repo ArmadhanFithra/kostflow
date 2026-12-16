@@ -1,1 +1,4 @@
-.claude/
+# Repo hanya berisi kode aplikasi (folder kostflow/). Dokumen desain, PDF, dan catatan tim disimpan di luar Git.
+/*
+!/.gitignore
+!/kostflow/

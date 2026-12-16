@@ -1,6 +1,6 @@
 # KostFlow
 
-Sistem Informasi Manajemen Kost berbasis web. Urutan kerja tim ada di [`../WORKFLOW.md`](../WORKFLOW.md).
+Sistem Informasi Manajemen Kost berbasis web.
 
 Stack: Laravel 12 (PHP 8.2), Blade + Tailwind CSS + Alpine.js (Laravel Breeze), MariaDB (XAMPP).
 
@@ -79,7 +79,7 @@ php artisan schedule:work
 - Format commit: `feat(tagihan): buat tagihan massal per periode` (awalan lain: `fix`, `docs`, `refactor`, `test`, `chore`)
 - Pull Request ke `dev`, minimal 1 anggota review sebelum merge
 
-Detail langkah per fitur ada di bagian 4 `WORKFLOW.md`.
+Detail langkah per fitur ada di dokumen WORKFLOW tim (di luar repo).
 
 ## Pengujian
 
@@ -87,7 +87,7 @@ Detail langkah per fitur ada di bagian 4 `WORKFLOW.md`.
 php artisan test
 ```
 
-Test memakai SQLite in-memory, jadi `kostflow_db` tidak tersentuh. Daftar uji black-box per use case ada di [`../PENGUJIAN.md`](../PENGUJIAN.md).
+Test memakai SQLite in-memory, jadi `kostflow_db` tidak tersentuh. Daftar uji black-box per use case ada di dokumen PENGUJIAN tim (di luar repo).
 
 ## Skenario demo (± 10 menit)
 
